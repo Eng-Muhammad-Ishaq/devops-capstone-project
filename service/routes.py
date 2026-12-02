@@ -113,3 +113,12 @@ def read_account(account_id):
         abort(status.HTTP_404_NOT_FOUND)
 
     return jsonify(account.serialize()), status.HTTP_200_OK
+
+
+@app.route("/accounts", methods=["GET"])
+def list_accounts():
+    """List all Accounts"""
+    app.logger.info("Request to list all accounts")
+    accounts = Account.all()
+    results = [account.serialize() for account in accounts]
+    return jsonify(results), status.HTTP_200_OK

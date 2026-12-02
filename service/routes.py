@@ -137,3 +137,15 @@ def update_account(account_id):
     account.update()
 
     return jsonify(account.serialize()), status.HTTP_200_OK
+
+
+@app.route("/accounts/<int:account_id>", methods=["DELETE"])
+def delete_account(account_id):
+    """Delete an Account"""
+    app.logger.info("Request to delete account %s", account_id)
+
+    account = Account.find(account_id)
+    if account is not None:
+        account.delete()
+
+    return "", status.HTTP_204_NO_CONTENT

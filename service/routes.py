@@ -42,7 +42,7 @@ def index():
 def create_accounts():
     """
     Creates an Account
-    This endpoint will create an Account based the data in the body that is posted
+    Creates an Account using the posted request data.
     """
     app.logger.info("Request to create an Account")
     check_content_type("application/json")
@@ -50,9 +50,9 @@ def create_accounts():
     account.deserialize(request.get_json())
     account.create()
     message = account.serialize()
-    # Uncomment once get_accounts has been implemented
-    # location_url = url_for("get_accounts", account_id=account.id, _external=True)
-    location_url = "/"  # Remove once get_accounts has been implemented
+    location_url = url_for(
+        "read_account", account_id=account.id, _external=True
+    )
     return make_response(
         jsonify(message), status.HTTP_201_CREATED, {"Location": location_url}
     )
@@ -137,3 +137,15 @@ def update_account(account_id):
     account.update()
 
     return jsonify(account.serialize()), status.HTTP_200_OK
+
+
+@app.route("/accounts/<int:account_id>", methods=["DELETE"])
+def delete_account(account_id):
+    """Delete an Account"""
+    app.logger.info("Request to delete account %s", account_id)
+
+    account = Account.find(account_id)
+    if account is not None:
+        account.delete()
+
+    return "", status.HTTP_204_NO_CONTENT

@@ -48,8 +48,6 @@ jobs:
           flake8 service tests
 
       - name: Run unit tests with Nose
-        env:
-          DATABASE_URI: postgresql://postgres:postgres@localhost:5432/postgres
         run: |
           nosetests -v --with-spec --spec-color --with-coverage --cover-package=service
 

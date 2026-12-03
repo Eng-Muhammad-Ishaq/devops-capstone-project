@@ -1,3 +1,5 @@
+from service import talisman
+
 """
 Account API Service Test Suite
 
@@ -18,6 +20,7 @@ DATABASE_URI = os.getenv(
 )
 
 BASE_URL = "/accounts"
+HTTPS_ENVIRON = {"wsgi.url_scheme": "https"}
 
 
 ######################################################################
@@ -29,6 +32,7 @@ class TestAccountService(TestCase):
     @classmethod
     def setUpClass(cls):
         """Run once before all tests"""
+        talisman.force_https = False
         app.config["TESTING"] = True
         app.config["DEBUG"] = False
         app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URI
@@ -73,6 +77,26 @@ class TestAccountService(TestCase):
     ######################################################################
     #  A C C O U N T   T E S T   C A S E S
     ######################################################################
+
+    def test_security_headers(self):
+        """It should return security headers"""
+        response = self.client.get("/", environ_overrides=HTTPS_ENVIRON)
+        self.assertEqual(
+            response.headers.get("X-Frame-Options"),
+            "SAMEORIGIN",
+        )
+        self.assertEqual(
+            response.headers.get("X-Content-Type-Options"),
+            "nosniff",
+        )
+        self.assertEqual(
+            response.headers.get("Content-Security-Policy"),
+            "default-src 'self'; object-src 'none'",
+        )
+        self.assertEqual(
+            response.headers.get("Referrer-Policy"),
+            "strict-origin-when-cross-origin",
+        )
 
     def test_index(self):
         """It should get 200_OK from the Home Page"""
@@ -168,9 +192,7 @@ class TestAccountService(TestCase):
         data = account.serialize()
         data["name"] = "Updated Account"
 
-        response = self.client.put(
-            f"{BASE_URL}/{account.id}", json=data
-        )
+        response = self.client.put(f"{BASE_URL}/{account.id}", json=data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.get_json()["name"], "Updated Account")
 

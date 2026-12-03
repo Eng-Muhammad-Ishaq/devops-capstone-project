@@ -14,11 +14,9 @@ spec:
       labels:
         app: accounts
     spec:
-      imagePullSecrets:
-        - name: icr
       containers:
         - name: accounts
-          image: us.icr.io/sn-labs-peerankhanx/accounts:1
+          image: IMAGE_NAME_HERE
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

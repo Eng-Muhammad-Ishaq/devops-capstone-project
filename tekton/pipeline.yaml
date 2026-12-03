@@ -37,7 +37,7 @@ spec:
 
     - name: lint
       taskRef:
-        name: flake8
+        name: capstone-flake8
       workspaces:
         - name: source
           workspace: pipeline-workspace

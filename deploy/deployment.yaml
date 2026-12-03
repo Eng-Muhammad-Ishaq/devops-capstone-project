@@ -14,8 +14,6 @@ spec:
       labels:
         app: accounts
     spec:
-      imagePullSecrets:
-        - name: icr
       containers:
         - name: accounts
           image: IMAGE_NAME_HERE
